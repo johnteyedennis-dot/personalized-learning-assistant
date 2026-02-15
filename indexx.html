@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resp-Tech Smart Tutor</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #f8fafc; padding: 20px; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; background: white; padding: 30px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+        h1 { color: #0f766e; text-align: center; margin-top: 0; }
+        p { text-align: center; color: #64748b; margin-bottom: 30px; }
+        
+        label { display: block; margin-top: 20px; font-weight: 700; color: #334155; }
+        select, input { width: 100%; padding: 12px; margin-top: 8px; border: 2px solid #e2e8f0; border-radius: 10px; box-sizing: border-box; font-size: 1rem; transition: all 0.2s; }
+        select:focus, input:focus { border-color: #0f766e; outline: none; }
+        
+        button { background: #0f766e; color: white; border: none; padding: 16px; width: 100%; border-radius: 12px; margin-top: 30px; font-size: 1.1rem; font-weight: bold; cursor: pointer; transition: transform 0.1s; box-shadow: 0 4px 6px -1px rgba(15, 118, 110, 0.2); }
+        button:hover { background: #115e59; transform: translateY(-1px); }
+        button:active { transform: translateY(1px); }
+        
+        .result-box { margin-top: 30px; padding: 25px; background: #f0fdfa; border: 1px solid #ccfbf1; border-radius: 12px; display: none; animation: fadeIn 0.5s ease; }
+        .day-card { background: white; padding: 15px; border-radius: 8px; margin-bottom: 15px; border-left: 4px solid #0f766e; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .day-title { font-weight: bold; color: #0f766e; margin-bottom: 5px; display: block; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🧬 Resp-Tech Tutor</h1>
+    <p>AI-Powered Recovery Plans for Respiratory Students</p>
+
+    <label>📚 Select Your Weak Topic:</label>
+    <select id="topic">
+        <option value="oxygen">Oxygen Cylinder Duration (Math)</option>
+        <option value="abg">Arterial Blood Gas (ABG) Analysis</option>
+        <option value="pharma">Respiratory Pharmacology (Drugs)</option>
+        <option value="vent">Mechanical Ventilation Basics</option>
+        <option value="phys">Lung Volumes & Capacities</option>
+    </select>
+
+    <label>🧠 Current Confidence:</label>
+    <select id="confidence">
+        <option value="low">Low (I'm lost 😭)</option>
+        <option value="med">Medium (I know a little)</option>
+        <option value="high">High (Just need review)</option>
+    </select>
+
+    <button onclick="generatePlan()">🚀 Generate Study Plan</button>
+
+    <div id="output" class="result-box"></div>
+</div>
+
+<script>
+    // This is the "Fake Brain" (Database)
+    // You can edit the text inside these quotes to change the answers!
+    const plans = {
+        "oxygen": [
+            { day: "Monday Morning: The Formula", task: "Read Egan's Chapter 5, Page 112." },
+            { day: "Day 2: Practice", task: "Solve 5 practice problems. <br>Example: 2000 psi, E-tank, 2L/min. How long does it last?" },
+            { day: "Day 3: Safety", task: "Review safety systems (PISS vs ASSS). Watch a YouTube video on 'Changing an Oxygen Tank'." }
+        ],
+        "abg": [
+            { day: "Day 1: The Normals", task: "Write these down 10 times: <br>pH: 7.35-7.45 <br>PaCO2: 35-45 <br>HCO3: 22-26" },
+            { day: "Day 2: Tic-Tac-Toe", task: "Learn the Tic-Tac-Toe method for Acid-Base balance. Determine if it's Respiratory or Metabolic." },
+            { day: "Day 3: Compensation", task: "Focus on 'Compensated' vs 'Uncompensated'. Hint: Look at the pH!" }
+        ],
+        "pharma": [
+            { day: "Day 1: Drug Classes", task: "Group drugs by color. <br>SABA (Albuterol) = Rescue (Blue). <br>ICS (Flovent) = Maintenance (Orange/Red)." },
+            { day: "Day 2: Receptors", task: "Draw the Beta-2 Receptor pathway. Understand how it relaxes smooth muscle." },
+            { day: "Day 3: Side Effects", task: "List top 3 side effects of Albuterol: Tremors, Tachycardia, Hypokalemia." }
+        ],
+        "vent": [
+            { day: "Day 1: Modes", task: "Understand the difference between A/C (Assist Control) and SIMV." },
+            { day: "Day 2: Settings", task: "Learn normal starting settings: <br>Vt: 6-8 ml/kg <br>RR: 12-16 <br>PEEP: 5" },
+            { day: "Day 3: Alarms", task: "Troubleshoot 'High Pressure' (Kinks, secretions) vs 'Low Pressure' (Leaks, disconnect)." }
+        ],
+        "phys": [
+            { day: "Day 1: The Spigots", task: "Draw the lung volumes graph (Tidal Volume, IRV, ERV, RV)." },
+            { day: "Day 2: Capacities", task: "Math time: <br>VC = IRV + Vt + ERV. <br>TLC = VC + RV." },
+            { day: "Day 3: Obstructive vs Restrictive", task: "Obstructive = Can't get air OUT (Asthma/COPD). <br>Restrictive = Can't get air IN (Fibrosis)." }
+        ]
+    };
+
+    function generatePlan() {
+        const topic = document.getElementById('topic').value;
+        const confidence = document.getElementById('confidence').value;
+        const output = document.getElementById('output');
+        
+        // 1. Loading Effect (To make it feel like AI)
+        output.style.display = 'block';
+        output.innerHTML = "<em>🧠 Analyzing your request...</em>";
+
+        setTimeout(() => {
+            // 2. Get the plan
+            const selectedPlan = plans[topic];
+            let html = `<h3>✨ Your Custom Recovery Plan</h3>`;
+            
+            // 3. Add confidence tip
+            if(confidence === "low") {
+                html += `<p style="color:#e11d48; background:#ffe4e6; padding:10px; border-radius:8px;"><strong>⚠️ Note:</strong> Since confidence is low, we are starting with pure basics. Do not rush Day 1.</p>`;
+            }
+
+            // 4. Build the cards
+            selectedPlan.forEach(item => {
+                html += `
+                <div class="day-card">
+                    <span class="day-title">${item.day}</span>
+                    ${item.task}
+                </div>`;
+            });
+
+            output.innerHTML = html;
+        }, 1000); // Wait 1 second for "fake thinking"
+    }
+</script>
+
+</body>
+</html>
